@@ -272,7 +272,8 @@ function openDetail(id){
   const r = state.items.find(x=>x.id===id); if(!r) return;
   const c = coverOf(r), [c1,c2]=grad(r.id);
   const facts = [['Data',fmtDate(r.data_visita)],['Voto',r.voto!=null?`${stars(r.voto)} ${Number(r.voto).toFixed(1)}`:''],['Prezzo',euro(r.prezzo)],['Cucina',r.cucina],['Con chi',r.con_chi],['Ci tornerei',r.ci_tornerei===true?'Sì':r.ci_tornerei===false?'No':'']].filter(f=>f[1]);
-  const map = r.link_mappa || (r.nome ? 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([r.nome,r.indirizzo,r.citta].filter(Boolean).join(' ')) : '');
+  const okMap = /^https?:\/\/((www\.|maps\.)?google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps|maps\.apple\.com|(www\.)?openstreetmap\.org)/i.test(r.link_mappa||'');
+  const map = (okMap ? r.link_mappa : '') || (r.nome ? 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([r.nome,r.indirizzo,r.citta].filter(Boolean).join(' ')) : '');
   const html = `<div class="detail">
     <div class="detail-cover" style="--c1:${c1};--c2:${c2}">${c?`<img src="${esc(c.full)}" alt="">`:`<div class="ph" style="display:grid;place-items:center;height:100%;font-size:4rem">${EMOJI(r.cucina)}</div>`}</div>
     <h2>${esc(r.nome)}</h2>
