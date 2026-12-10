@@ -105,6 +105,7 @@ header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--b
 .chev{display:inline-block;transition:transform .15s}
 .bk-menu{position:absolute;left:0;bottom:calc(100% + 8px);z-index:5;min-width:240px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column}
 .bk-menu a{padding:11px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500}
+.bk-menu a.main{background:var(--accent);color:var(--accent-ink);font-weight:600;margin-bottom:4px}
 .bk-menu a:hover,.bk-menu a:active{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
 .lightbox{background:rgba(0,0,0,.94);align-items:center}
@@ -272,9 +273,9 @@ function bookBtn(r){
   const item = (href, label, ext=true) => `<a href="${esc(href)}"${ext?' target="_blank" rel="noopener"':''}>${label}</a>`;
   const tel = r.telefono ? String(r.telefono).replace(/[^\d+]/g,'') : '';
   return `<details class="bk"><summary class="btn primary">🗓️ Info e prenotazioni <span class="chev">▾</span></summary><div class="bk-menu">
+    ${item('https://www.google.com/search?q='+encodeURIComponent('prenota ')+q,'🔎 Cerca su Google').replace('<a ','<a class="main" ')}
     ${web ? item(r.link_prenotazione,'🗓️ Prenota online') : ''}
     ${tel ? item('tel:'+tel,'📞 Chiama '+esc(r.telefono),false) : ''}
-    ${item('https://www.google.com/search?q='+encodeURIComponent('prenota ')+q,'🔎 Cerca su Google')}
     ${item('https://www.thefork.it/search?searchText='+q,'🍴 Cerca su TheFork')}
     ${item('https://www.tripadvisor.it/Search?q='+q,'🦉 Cerca su TripAdvisor')}
   </div></details>`;
