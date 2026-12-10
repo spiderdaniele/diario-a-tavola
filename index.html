@@ -276,7 +276,7 @@ function bookBtn(r){
     ${item('https://www.google.com/search?q='+encodeURIComponent('prenota ')+q,'🔎 Cerca su Google').replace('<a ','<a class="main" ')}
     ${web ? item(r.link_prenotazione,'🗓️ Prenota online') : ''}
     ${tel ? item('tel:'+tel,'📞 Chiama '+esc(r.telefono),false) : ''}
-    ${item('https://www.google.com/search?q='+encodeURIComponent([r.nome, r.citta].filter(Boolean).join(' ')+' site:thefork.it'),'🍴 Cerca su TheFork')}
+    ${item('https://www.google.com/search?q='+encodeURIComponent('"'+r.nome+'" '+(r.citta||'')+' site:thefork.it'),'🍴 Cerca su TheFork')}
     ${item('https://www.tripadvisor.it/Search?q='+q,'🦉 Cerca su TripAdvisor')}
   </div></details>`;
 }
