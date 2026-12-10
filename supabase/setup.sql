@@ -43,12 +43,16 @@ create table if not exists public.ristoranti (
   link_mappa    text,
   telefono      text,                       -- per prenotare
   link_prenotazione text,                   -- link di prenotazione online
+  su_thefork    boolean not null default true,   -- se false, il menu non propone TheFork
+  su_tripadvisor boolean not null default true,
   copertina     text                        -- percorso della foto di copertina nello storage
 );
 
 -- per database creati con una versione precedente dello script
 alter table public.ristoranti add column if not exists telefono text;
 alter table public.ristoranti add column if not exists link_prenotazione text;
+alter table public.ristoranti add column if not exists su_thefork boolean not null default true;
+alter table public.ristoranti add column if not exists su_tripadvisor boolean not null default true;
 
 -- ---------- 3. Foto --------------------------------------------------
 create table if not exists public.foto (

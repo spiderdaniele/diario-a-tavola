@@ -276,8 +276,8 @@ function bookBtn(r){
     ${item('https://www.google.com/search?q='+encodeURIComponent('prenota ')+q,'🔎 Cerca su Google').replace('<a ','<a class="main" ')}
     ${web ? item(r.link_prenotazione,'🗓️ Prenota online') : ''}
     ${tel ? item('tel:'+tel,'📞 Chiama '+esc(r.telefono),false) : ''}
-    ${item('https://www.google.com/search?q='+encodeURIComponent('"'+r.nome+'" '+(r.citta||'')+' site:thefork.it'),'🍴 Cerca su TheFork')}
-    ${item('https://www.tripadvisor.it/Search?q='+q,'🦉 Cerca su TripAdvisor')}
+    ${r.su_thefork===false ? '' : item('https://www.google.com/search?q='+encodeURIComponent('"'+r.nome+'" '+(r.citta||'')+' site:thefork.it'),'🍴 Cerca su TheFork')}
+    ${r.su_tripadvisor===false ? '' : item('https://www.tripadvisor.it/Search?q='+q,'🦉 Cerca su TripAdvisor')}
   </div></details>`;
 }
 function openDetail(id){
@@ -393,6 +393,10 @@ function openForm(r){
       <div><label class="l">Telefono (per prenotare)</label><input class="field" name="telefono" type="tel" value="${esc(r.telefono||'')}" placeholder="+39 …"></div>
       <div><label class="l">Link prenotazione online</label><input class="field" name="link_prenotazione" type="url" value="${esc(r.link_prenotazione||'')}" placeholder="https://…"></div>
     </div>
+    <div class="row two">
+      <label class="l" style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" name="su_thefork" ${r.su_thefork===false?'':'checked'}> Presente su TheFork</label>
+      <label class="l" style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" name="su_tripadvisor" ${r.su_tripadvisor===false?'':'checked'}> Presente su TripAdvisor</label>
+    </div>
     <div><label class="l">Link mappa (facoltativo)</label><input class="field" name="link_mappa" type="url" value="${esc(r.link_mappa||'')}" placeholder="https://maps.app.goo.gl/…"></div>
     <div><label class="l">Foto</label>
       <label class="upload">📷 Scegli o scatta foto<input type="file" id="file" accept="image/*" multiple hidden></label>
@@ -443,6 +447,7 @@ function openForm(r){
         prezzo:f.get('prezzo')?+f.get('prezzo'):null, voto, con_chi:f.get('con_chi').trim()||null,
         piatti:f.get('piatti').trim()||null, note:f.get('note').trim()||null,
         ci_tornerei:f.get('ci_tornerei')===''?null:f.get('ci_tornerei')==='1', link_mappa:f.get('link_mappa').trim()||null,
+        su_thefork:f.get('su_thefork')!==null, su_tripadvisor:f.get('su_tripadvisor')!==null,
         telefono:f.get('telefono').trim()||null, link_prenotazione:f.get('link_prenotazione').trim()||null
       };
       let id = r.id;
