@@ -98,6 +98,14 @@ header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--b
 .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .gallery button{padding:0;border:0;background:var(--line);border-radius:12px;overflow:hidden;aspect-ratio:1;cursor:pointer}
 .gallery img{width:100%;height:100%;object-fit:cover}
+.bk{position:relative;display:inline-block}
+.bk summary{list-style:none;cursor:pointer}
+.bk summary::-webkit-details-marker{display:none}
+.bk[open] .chev{transform:rotate(180deg)}
+.chev{display:inline-block;transition:transform .15s}
+.bk-menu{position:absolute;left:0;bottom:calc(100% + 8px);z-index:5;min-width:240px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column}
+.bk-menu a{padding:11px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500}
+.bk-menu a:hover,.bk-menu a:active{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
 .lightbox{background:rgba(0,0,0,.94);align-items:center}
 .lightbox img{max-width:100vw;max-height:92dvh;object-fit:contain}
@@ -260,13 +268,16 @@ function closeSheet(){ $('#modal').innerHTML=''; document.body.style.overflow=''
 
 function bookBtn(r){
   const web = /^https?:\/\//i.test(r.link_prenotazione||'');
-  if (web) return `<a class="btn primary" href="${esc(r.link_prenotazione)}" target="_blank" rel="noopener">🗓️ Info e prenotazioni</a>`;
-  if (r.telefono){
-    const tel = String(r.telefono).replace(/[^\d+]/g,'');
-    return `<a class="btn primary" href="tel:${esc(tel)}">📞 Info e prenotazioni</a><span class="meta" style="align-self:center">${esc(r.telefono)}</span>`;
-  }
-  const q = encodeURIComponent('prenota ' + [r.nome, r.citta].filter(Boolean).join(' '));
-  return `<a class="btn" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">🔎 Info e prenotazioni</a>`;
+  const q = encodeURIComponent([r.nome, r.citta].filter(Boolean).join(' '));
+  const item = (href, label, ext=true) => `<a href="${esc(href)}"${ext?' target="_blank" rel="noopener"':''}>${label}</a>`;
+  const tel = r.telefono ? String(r.telefono).replace(/[^\d+]/g,'') : '';
+  return `<details class="bk"><summary class="btn primary">🗓️ Info e prenotazioni <span class="chev">▾</span></summary><div class="bk-menu">
+    ${web ? item(r.link_prenotazione,'🗓️ Prenota online') : ''}
+    ${tel ? item('tel:'+tel,'📞 Chiama '+esc(r.telefono),false) : ''}
+    ${item('https://www.google.com/search?q='+encodeURIComponent('prenota ')+q,'🔎 Cerca su Google')}
+    ${item('https://www.thefork.it/search?searchText='+q,'🍴 Cerca su TheFork')}
+    ${item('https://www.tripadvisor.it/Search?q='+q,'🦉 Cerca su TripAdvisor')}
+  </div></details>`;
 }
 function openDetail(id){
   const r = state.items.find(x=>x.id===id); if(!r) return;
