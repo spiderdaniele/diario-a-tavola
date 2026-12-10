@@ -1,0 +1,25 @@
+name: Tieni sveglio Supabase
+
+# Due volte a settimana (lunedì e giovedì, 07:00 UTC) fa una lettura vera dal database,
+# così il progetto gratuito di Supabase non va in pausa per inattività.
+on:
+  schedule:
+    - cron: "0 7 * * 1,4"
+  workflow_dispatch: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Leggi una riga dal database
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          set -e
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            "$SUPABASE_URL/rest/v1/ristoranti?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+          echo "Risposta Supabase: $code"
+          [ "$code" = "200" ]

@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c8553d">
+<title>Diario a tavola</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf6f0; --surface:#ffffff; --ink:#2a211c; --muted:#7a6c62; --line:#eadfd2;
+  --accent:#c8553d; --accent-ink:#ffffff; --gold:#e0a526; --ok:#3f7d58;
+  --shadow:0 1px 2px rgba(60,35,20,.06),0 8px 24px rgba(60,35,20,.08);
+  --radius:18px;
+  --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#171210;--surface:#221b17;--ink:#f3e9df;--muted:#a79a8e;--line:#352b25;--accent:#e2735a;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+
+/* intestazione */
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;gap:12px;height:60px}
+.brand{font-family:var(--serif);font-weight:700;font-size:1.35rem;letter-spacing:-.01em;flex:1;display:flex;align-items:center;gap:8px}
+.brand small{display:block;font:500 .7rem var(--sans);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:transform .1s,box-shadow .2s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:#b3261e}
+.btn.small{padding:6px 12px;font-size:.85rem}
+.hidden{display:none!important}
+
+/* hero e filtri */
+.hero{padding:28px 0 8px}
+.hero h1{font-family:var(--serif);font-size:clamp(1.9rem,6vw,3rem);line-height:1.1;margin:0 0 6px;letter-spacing:-.02em}
+.hero p{margin:0;color:var(--muted)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+.stat b{font:700 1.3rem var(--serif);display:block;line-height:1.1}
+.stat span{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.filters{display:grid;grid-template-columns:1fr;gap:10px;margin:20px 0 6px}
+@media(min-width:700px){.filters{grid-template-columns:2fr 1fr 1fr 1fr}}
+.field{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 14px;outline:none}
+.field:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.count{color:var(--muted);font-size:.9rem;margin:10px 0 14px}
+
+/* griglia schede */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;padding-bottom:90px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);cursor:pointer;text-align:left;padding:0;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+@media(hover:hover){.card:hover{transform:translateY(-3px)}}
+.cover{aspect-ratio:4/3;background:linear-gradient(135deg,var(--c1,#e8b89f),var(--c2,#c8553d));position:relative;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover}
+.cover .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:3rem;opacity:.85}
+.badge{position:absolute;top:10px;left:10px;background:rgba(20,12,8,.62);color:#fff;font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:999px;backdrop-filter:blur(6px)}
+.score{position:absolute;top:10px;right:10px;background:var(--surface);color:var(--ink);font:700 .95rem var(--serif);padding:4px 10px;border-radius:999px;box-shadow:var(--shadow)}
+.score i{color:var(--gold);font-style:normal}
+.card .body{padding:14px 16px 16px}
+.card h3{margin:0;font:700 1.15rem var(--serif);letter-spacing:-.01em}
+.meta{color:var(--muted);font-size:.88rem;margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-size:.75rem;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);padding:3px 9px;border-radius:999px;font-weight:600}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:60px 10px}
+.empty b{display:block;font:700 1.3rem var(--serif);color:var(--ink);margin-bottom:6px}
+
+/* pulsante flottante */
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:15;width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:1.9rem;box-shadow:0 8px 24px rgba(200,85,61,.45);cursor:pointer}
+
+/* finestre */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(15,8,5,.55);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+@media(min-width:760px){.overlay{align-items:center}}
+@keyframes fade{from{opacity:0}}
+.sheet{background:var(--bg);width:100%;max-width:720px;max-height:94dvh;overflow:auto;border-radius:24px 24px 0 0;animation:up .25s ease;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+@media(min-width:760px){.sheet{border-radius:24px}}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.sheet-head{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.sheet-head h2{margin:0;font:700 1.15rem var(--serif)}
+.x{border:0;background:var(--surface);width:36px;height:36px;border-radius:50%;font-size:1.2rem;cursor:pointer;border:1px solid var(--line)}
+.sheet-body{padding:18px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.detail-cover{margin:-18px -18px 16px;aspect-ratio:16/10;background:linear-gradient(135deg,var(--c1,#e8b89f),var(--c2,#c8553d));position:relative}
+.detail-cover img{width:100%;height:100%;object-fit:cover}
+.detail h2{font:700 1.8rem/1.15 var(--serif);margin:0;letter-spacing:-.02em}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.fact span{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.fact b{font-weight:600}
+.sec{margin:18px 0 6px;font:700 1rem var(--serif)}
+.text{white-space:pre-wrap;margin:0}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.gallery button{padding:0;border:0;background:var(--line);border-radius:12px;overflow:hidden;aspect-ratio:1;cursor:pointer}
+.gallery img{width:100%;height:100%;object-fit:cover}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.lightbox{background:rgba(0,0,0,.94);align-items:center}
+.lightbox img{max-width:100vw;max-height:92dvh;object-fit:contain}
+.lightbox .x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;background:rgba(255,255,255,.15);color:#fff;border-color:transparent}
+.lb-cap{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#ddd;font-size:.9rem;padding:0 20px}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);border:0;background:rgba(255,255,255,.15);color:#fff;width:44px;height:44px;border-radius:50%;font-size:1.4rem;cursor:pointer}
+
+/* modulo */
+form .row{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:560px){form .row.two{grid-template-columns:1fr 1fr}}
+label.l{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin:0 0 4px}
+textarea.field{min-height:92px;resize:vertical}
+.stars{display:flex;gap:2px}
+.stars button{border:0;background:none;font-size:2rem;line-height:1;color:var(--line);cursor:pointer;padding:0 2px}
+.stars button.on{color:var(--gold)}
+.upload{border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted);cursor:pointer;display:block}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:10px}
+.thumb{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--line)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer}
+.thumb .cov{position:absolute;left:4px;bottom:4px;font-size:.68rem;border:0;border-radius:999px;background:rgba(255,255,255,.88);color:#222;padding:2px 8px;cursor:pointer;width:auto;height:auto}
+.thumb .cov.on{background:var(--accent);color:#fff}
+.err{color:#b3261e;font-size:.9rem;margin-top:8px}
+.demo{background:color-mix(in srgb,var(--gold) 22%,var(--surface));border:1px solid var(--gold);border-radius:12px;padding:10px 14px;margin:14px 0 0;font-size:.88rem}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:999px;z-index:99;font-size:.9rem;box-shadow:var(--shadow)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+footer{color:var(--muted);text-align:center;font-size:.8rem;padding:10px 0 40px}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap bar">
+  <div class="brand">🍽️ <div>Diario a tavola<small>ristoranti provati</small></div></div>
+  <button class="btn small" id="btnLogin">Accedi</button>
+  <button class="btn small hidden" id="btnLogout">Esci</button>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Dove ho mangiato,<br>cosa ne penso.</h1>
+    <p>Appunti e foto dei ristoranti che provo.</p>
+    <div id="demoNote" class="demo hidden">Modalità demo: il sito non è ancora collegato a Supabase, quindi vedi dati di esempio. Salvataggi e foto funzioneranno dopo aver compilato <code>config.js</code>.</div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <div class="filters">
+    <input class="field" id="q" type="search" placeholder="Cerca per nome, piatto, nota…" autocomplete="off">
+    <select class="field" id="fCitta"><option value="">Tutte le città</option></select>
+    <select class="field" id="fCucina"><option value="">Tutte le cucine</option></select>
+    <select class="field" id="fSort">
+      <option value="data">Più recenti</option>
+      <option value="voto">Voto più alto</option>
+      <option value="nome">Nome A–Z</option>
+    </select>
+  </div>
+  <div class="count" id="count"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<footer>Fatto con gusto · Diario a tavola</footer>
+
+<button class="fab hidden" id="fab" aria-label="Aggiungi ristorante">+</button>
+<div id="modal"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cfg = window.DIARIO_CONFIG || {};
+const DEMO = !cfg.SUPABASE_URL || cfg.SUPABASE_URL.startsWith('INCOLLA') || !window.supabase;
+const sb = DEMO ? null : window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+
+let state = { items: [], user: null, isOwner: false };
+const GRADS = [['#f2c6a0','#c8553d'],['#cfe3c0','#4f8a5b'],['#f6dc9a','#d98a2b'],['#bcd3e8','#4a6fa5'],['#e5c3d9','#a14d86'],['#d9d2c5','#7a6c62']];
+const grad = id => GRADS[[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0) % GRADS.length];
+const EMOJI = c => ({pizza:'🍕',pesce:'🐟',giappon:'🍣',sushi:'🍣',carne:'🥩',hamburger:'🍔',dolci:'🍰',vegan:'🥗',cinese:'🥡',messican:'🌮',indian:'🍛'}[Object.keys({pizza:1,pesce:1,giappon:1,sushi:1,carne:1,hamburger:1,dolci:1,vegan:1,cinese:1,messican:1,indian:1}).find(k=>(c||'').toLowerCase().includes(k))] || '🍝');
+
+const publicUrl = path => DEMO ? '' : sb.storage.from('foto').getPublicUrl(path).data.publicUrl;
+const fmtDate = d => d ? new Date(d+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}) : '';
+const euro = n => n ? '€'.repeat(n) : '';
+const stars = v => v == null ? '' : '★'.repeat(Math.floor(v)) + (v % 1 ? '½' : '');
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2600); }
+
+/* ---------- dati ---------- */
+const DEMO_DATA = [
+  {id:'d1',nome:'Trattoria da Ada',citta:'Bologna',cucina:'Emiliana',data_visita:'2026-11-22',voto:4.5,prezzo:2,con_chi:'Con Marta',piatti:'Tagliatelle al ragù, tortelli di zucca, tiramisù',note:'Pasta fatta a mano davvero ottima, servizio caloroso. Prenotare con anticipo il sabato.',ci_tornerei:true,link_mappa:'',foto:[]},
+  {id:'d2',nome:'Sushi Kaze',citta:'Milano',cucina:'Giapponese',data_visita:'2026-10-30',voto:4,prezzo:3,con_chi:'Amici',piatti:'Omakase, uramaki al tonno',note:'Pesce freschissimo. Un po’ rumoroso, porzioni piccole.',ci_tornerei:true,link_mappa:'',foto:[]},
+  {id:'d3',nome:'Pizzeria Vesuvio',citta:'Napoli',cucina:'Pizzeria',data_visita:'2026-09-14',voto:5,prezzo:1,con_chi:'Famiglia',piatti:'Margherita, montanara',note:'Impasto leggerissimo. La migliore che ho mangiato.',ci_tornerei:true,link_mappa:'',foto:[]},
+  {id:'d4',nome:'Osteria del Ponte',citta:'Bologna',cucina:'Carne',data_visita:'2026-08-02',voto:3,prezzo:3,con_chi:'',piatti:'Tagliata, patate al forno',note:'Carne buona ma conto salato e attesa lunga.',ci_tornerei:false,link_mappa:'',foto:[]}
+];
+
+async function load(){
+  if (DEMO){ state.items = DEMO_DATA; return; }
+  const { data, error } = await sb.from('ristoranti').select('*, foto(id,path,thumb_path,didascalia,ordine)').order('data_visita',{ascending:false,nullsFirst:false});
+  if (error){ toast('Errore nel caricamento: '+error.message); return; }
+  data.forEach(r => r.foto.sort((a,b)=>a.ordine-b.ordine));
+  state.items = data;
+}
+
+/* ---------- elenco ---------- */
+function coverOf(r){
+  if (r.foto?.length){
+    const f = r.foto.find(f=>f.path===r.copertina) || r.foto[0];
+    return {thumb:publicUrl(f.thumb_path), full:publicUrl(f.path)};
+  }
+  return null;
+}
+function render(){
+  const q = $('#q').value.trim().toLowerCase(), citta=$('#fCitta').value, cucina=$('#fCucina').value, sort=$('#fSort').value;
+  let list = state.items.filter(r =>
+    (!citta || r.citta===citta) && (!cucina || r.cucina===cucina) &&
+    (!q || [r.nome,r.citta,r.cucina,r.piatti,r.note,r.con_chi].join(' ').toLowerCase().includes(q)));
+  list.sort((a,b) => sort==='voto' ? (b.voto??-1)-(a.voto??-1) : sort==='nome' ? a.nome.localeCompare(b.nome,'it') : (b.data_visita||'').localeCompare(a.data_visita||''));
+  $('#count').textContent = list.length===1 ? '1 ristorante' : list.length+' ristoranti';
+  $('#grid').innerHTML = list.length ? list.map(r => {
+    const c = coverOf(r), [c1,c2]=grad(r.id);
+    return `<button class="card" data-id="${esc(r.id)}">
+      <div class="cover" style="--c1:${c1};--c2:${c2}">
+        ${c ? `<img src="${esc(c.thumb)}" alt="" loading="lazy">` : `<div class="ph">${EMOJI(r.cucina)}</div>`}
+        ${r.cucina ? `<span class="badge">${esc(r.cucina)}</span>`:''}
+        ${r.voto!=null ? `<span class="score"><i>★</i> ${Number(r.voto).toFixed(1)}</span>`:''}
+      </div>
+      <div class="body"><h3>${esc(r.nome)}</h3>
+        <div class="meta">${[r.citta, fmtDate(r.data_visita), euro(r.prezzo)].filter(Boolean).map(esc).join(' · ')}</div>
+        ${r.ci_tornerei===true?'<div class="tags"><span class="tag">Ci tornerei</span></div>':''}
+      </div></button>`;
+  }).join('') : `<div class="empty"><b>Nessun ristorante trovato</b>${state.items.length?'Prova a cambiare i filtri.':'Quando avrai fatto l’accesso potrai aggiungere il primo con il pulsante +.'}</div>`;
+}
+function fillFilters(){
+  const opts = (sel, key, label) => {
+    const cur = sel.value, vals = [...new Set(state.items.map(r=>r[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'it'));
+    sel.innerHTML = `<option value="">${label}</option>` + vals.map(v=>`<option>${esc(v)}</option>`).join('');
+    sel.value = vals.includes(cur) ? cur : '';
+  };
+  opts($('#fCitta'),'citta','Tutte le città'); opts($('#fCucina'),'cucina','Tutte le cucine');
+}
+function renderStats(){
+  const it = state.items, voti = it.filter(r=>r.voto!=null);
+  const media = voti.length ? (voti.reduce((a,r)=>a+Number(r.voto),0)/voti.length).toFixed(1) : '–';
+  const citta = new Set(it.map(r=>r.citta).filter(Boolean)).size;
+  $('#stats').innerHTML = [[it.length,'ristoranti'],[citta,'città'],[media,'voto medio']].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+}
+function refresh(){ fillFilters(); renderStats(); render(); }
+
+/* ---------- finestre ---------- */
+function openSheet(title, html, onClose){
+  const m = $('#modal');
+  m.innerHTML = `<div class="overlay" id="ov"><div class="sheet" role="dialog" aria-modal="true"><div class="sheet-head"><h2>${esc(title)}</h2><button class="x" id="xClose" aria-label="Chiudi">✕</button></div><div class="sheet-body">${html}</div></div></div>`;
+  document.body.style.overflow='hidden';
+  const close = () => { m.innerHTML=''; document.body.style.overflow=''; onClose&&onClose(); };
+  $('#xClose').onclick = close;
+  $('#ov').addEventListener('mousedown', e => { if (e.target.id==='ov') close(); });
+  return close;
+}
+function closeSheet(){ $('#modal').innerHTML=''; document.body.style.overflow=''; }
+
+function openDetail(id){
+  const r = state.items.find(x=>x.id===id); if(!r) return;
+  const c = coverOf(r), [c1,c2]=grad(r.id);
+  const facts = [['Data',fmtDate(r.data_visita)],['Voto',r.voto!=null?`${stars(r.voto)} ${Number(r.voto).toFixed(1)}`:''],['Prezzo',euro(r.prezzo)],['Cucina',r.cucina],['Con chi',r.con_chi],['Ci tornerei',r.ci_tornerei===true?'Sì':r.ci_tornerei===false?'No':'']].filter(f=>f[1]);
+  const map = r.link_mappa || (r.nome ? 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([r.nome,r.indirizzo,r.citta].filter(Boolean).join(' ')) : '');
+  const html = `<div class="detail">
+    <div class="detail-cover" style="--c1:${c1};--c2:${c2}">${c?`<img src="${esc(c.full)}" alt="">`:`<div class="ph" style="display:grid;place-items:center;height:100%;font-size:4rem">${EMOJI(r.cucina)}</div>`}</div>
+    <h2>${esc(r.nome)}</h2>
+    <div class="meta">${[r.indirizzo,r.citta].filter(Boolean).map(esc).join(', ')}</div>
+    <div class="facts">${facts.map(([k,v])=>`<div class="fact"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
+    ${r.piatti?`<div class="sec">Cosa ho mangiato</div><p class="text">${esc(r.piatti)}</p>`:''}
+    ${r.note?`<div class="sec">Note</div><p class="text">${esc(r.note)}</p>`:''}
+    ${r.foto?.length?`<div class="sec">Foto</div><div class="gallery">${r.foto.map((f,i)=>`<button data-i="${i}" aria-label="Apri foto ${i+1}"><img src="${esc(publicUrl(f.thumb_path))}" alt="${esc(f.didascalia||'')}" loading="lazy"></button>`).join('')}</div>`:''}
+    <div class="actions">
+      <a class="btn" href="${esc(map)}" target="_blank" rel="noopener">📍 Apri nella mappa</a>
+      ${state.isOwner?`<button class="btn" id="bEdit">✏️ Modifica</button><button class="btn danger" id="bDel">Elimina</button>`:''}
+    </div></div>`;
+  openSheet(r.nome, html);
+  document.querySelectorAll('.gallery button').forEach(b => b.onclick = () => openLightbox(r, +b.dataset.i));
+  if (state.isOwner){
+    $('#bEdit').onclick = () => openForm(r);
+    $('#bDel').onclick = () => removeItem(r);
+  }
+}
+function openLightbox(r, i){
+  const m = document.createElement('div'); m.className='overlay lightbox'; m.style.zIndex=70;
+  const show = () => { const f=r.foto[i]; m.innerHTML = `<button class="x" aria-label="Chiudi">✕</button>${r.foto.length>1?'<button class="lb-nav" style="left:10px" data-d="-1">‹</button><button class="lb-nav" style="right:10px" data-d="1">›</button>':''}<img src="${esc(publicUrl(f.path))}" alt="">${f.didascalia?`<div class="lb-cap">${esc(f.didascalia)}</div>`:''}`; };
+  show(); document.body.appendChild(m);
+  const close = () => { m.remove(); document.removeEventListener('keydown',key); };
+  const step = d => { i=(i+d+r.foto.length)%r.foto.length; show(); };
+  const key = e => { if(e.key==='Escape')close(); if(e.key==='ArrowLeft')step(-1); if(e.key==='ArrowRight')step(1); };
+  document.addEventListener('keydown',key);
+  m.addEventListener('click', e => { if(e.target.closest('.x')||e.target===m) close(); const n=e.target.closest('.lb-nav'); if(n) step(+n.dataset.d); });
+  let sx=null; m.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+  m.addEventListener('touchend',e=>{ if(sx==null||r.foto.length<2)return; const dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>50) step(dx<0?1:-1); sx=null; });
+}
+
+/* ---------- accesso ---------- */
+function openLogin(){
+  if (DEMO){ toast('Prima collega Supabase in config.js'); return; }
+  openSheet('Accedi', `<form id="fLogin"><div class="row">
+    <div><label class="l">Email</label><input class="field" type="email" name="email" required autocomplete="username"></div>
+    <div><label class="l">Password</label><input class="field" type="password" name="password" required autocomplete="current-password"></div>
+    </div><div class="err" id="loginErr"></div>
+    <div class="actions"><button class="btn primary" type="submit">Entra</button></div>
+    <p class="meta">L’accesso serve solo al proprietario del diario per aggiungere o modificare. Chi guarda non ha bisogno di accedere.</p></form>`);
+  $('#fLogin').onsubmit = async e => {
+    e.preventDefault(); const f=new FormData(e.target);
+    const { error } = await sb.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});
+    if (error){ $('#loginErr').textContent = 'Email o password non corretti.'; return; }
+    closeSheet(); toast('Bentornato!');
+  };
+}
+async function applySession(session){
+  state.user = session?.user || null; state.isOwner = false;
+  if (state.user && sb){
+    const { data } = await sb.from('proprietari').select('user_id').eq('user_id', state.user.id).maybeSingle();
+    // la tabella non è leggibile dal sito: se non risponde, controlliamo provando una scrittura "a vuoto" via RPC
+    if (data) state.isOwner = true; else {
+      const { data: ok } = await sb.rpc('is_owner'); state.isOwner = ok === true;
+    }
+  }
+  $('#btnLogin').classList.toggle('hidden', !!state.user);
+  $('#btnLogout').classList.toggle('hidden', !state.user);
+  $('#fab').classList.toggle('hidden', !(state.isOwner || DEMO));
+}
+
+/* ---------- foto: ridimensiona nel browser ---------- */
+async function resizeImage(file, maxSide, quality){
+  const bmp = await createImageBitmap(file, { imageOrientation:'from-image' }).catch(() => null);
+  let w, h, src;
+  if (bmp){ w=bmp.width; h=bmp.height; src=bmp; }
+  else { src = await new Promise((ok,ko)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=ko; im.src=URL.createObjectURL(file); }); w=src.naturalWidth; h=src.naturalHeight; }
+  const k = Math.min(1, maxSide/Math.max(w,h));
+  const cv = document.createElement('canvas'); cv.width=Math.round(w*k); cv.height=Math.round(h*k);
+  cv.getContext('2d').drawImage(src,0,0,cv.width,cv.height);
+  const toBlob = type => new Promise(res => cv.toBlob(res, type, quality));
+  let blob = await toBlob('image/webp'); let ext='webp';
+  if (!blob || blob.type!=='image/webp'){ blob = await toBlob('image/jpeg'); ext='jpg'; } // vecchi Safari
+  return { blob, ext };
+}
+
+/* ---------- modulo aggiungi/modifica ---------- */
+function openForm(r){
+  const isNew = !r; r = r || {};
+  let voto = r.voto ?? null;
+  let fotoEsist = (r.foto||[]).map(f=>({...f}));
+  let rimosse = [];
+  let nuove = [];     // {file, url}
+  let copertina = r.copertina || null;
+
+  const html = `<form id="fR"><div class="row">
+    <div><label class="l">Nome *</label><input class="field" name="nome" required value="${esc(r.nome||'')}"></div>
+    <div class="row two">
+      <div><label class="l">Città</label><input class="field" name="citta" list="dlCitta" value="${esc(r.citta||'')}"></div>
+      <div><label class="l">Cucina</label><input class="field" name="cucina" list="dlCucina" value="${esc(r.cucina||'')}" placeholder="Pizzeria, Pesce…"></div>
+    </div>
+    <div><label class="l">Indirizzo</label><input class="field" name="indirizzo" value="${esc(r.indirizzo||'')}"></div>
+    <div class="row two">
+      <div><label class="l">Data della visita</label><input class="field" type="date" name="data_visita" value="${esc(r.data_visita||new Date().toISOString().slice(0,10))}"></div>
+      <div><label class="l">Prezzo</label><select class="field" name="prezzo"><option value="">–</option>${[1,2,3,4].map(n=>`<option value="${n}" ${r.prezzo===n?'selected':''}>${'€'.repeat(n)}</option>`).join('')}</select></div>
+    </div>
+    <div><label class="l">Voto (tocca la metà sinistra di una stella per il mezzo voto)</label><div class="stars" id="stars"></div></div>
+    <div><label class="l">Con chi</label><input class="field" name="con_chi" value="${esc(r.con_chi||'')}"></div>
+    <div><label class="l">Cosa ho mangiato</label><textarea class="field" name="piatti">${esc(r.piatti||'')}</textarea></div>
+    <div><label class="l">Note</label><textarea class="field" name="note">${esc(r.note||'')}</textarea></div>
+    <div><label class="l">Ci tornerei?</label><select class="field" name="ci_tornerei"><option value="">–</option><option value="1" ${r.ci_tornerei===true?'selected':''}>Sì</option><option value="0" ${r.ci_tornerei===false?'selected':''}>No</option></select></div>
+    <div><label class="l">Link mappa (facoltativo)</label><input class="field" name="link_mappa" type="url" value="${esc(r.link_mappa||'')}" placeholder="https://maps.app.goo.gl/…"></div>
+    <div><label class="l">Foto</label>
+      <label class="upload">📷 Scegli o scatta foto<input type="file" id="file" accept="image/*" multiple hidden></label>
+      <div class="thumbs" id="thumbs"></div></div>
+  </div>
+  <datalist id="dlCitta">${[...new Set(state.items.map(x=>x.citta).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('')}</datalist>
+  <datalist id="dlCucina">${[...new Set(state.items.map(x=>x.cucina).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('')}</datalist>
+  <div class="err" id="fErr"></div>
+  <div class="actions"><button class="btn primary" id="bSave" type="submit">Salva</button><button class="btn" type="button" id="bCancel">Annulla</button></div></form>`;
+  openSheet(isNew ? 'Nuovo ristorante' : 'Modifica', html);
+
+  const drawStars = () => {
+    $('#stars').innerHTML = [1,2,3,4,5].map(n => `<button type="button" data-n="${n}" class="${voto>=n-0.25?'on':''}" aria-label="${n} stelle">${voto!=null && voto>=n-0.75 && voto<n-0.25 ? '⯨' : '★'}</button>`).join('');
+  };
+  drawStars();
+  $('#stars').onclick = e => {
+    const b = e.target.closest('button'); if(!b) return; const n=+b.dataset.n, rect=b.getBoundingClientRect();
+    const half = e.clientX - rect.left < rect.width/2;
+    const nv = half ? n-0.5 : n; voto = (voto===nv) ? null : nv; drawStars();
+  };
+  const drawThumbs = () => {
+    const items = [
+      ...fotoEsist.map(f=>({key:f.path,src:publicUrl(f.thumb_path),kind:'e',ref:f})),
+      ...nuove.map((n,i)=>({key:'n'+i,src:n.url,kind:'n',ref:n}))
+    ];
+    $('#thumbs').innerHTML = items.map((t,i)=>`<div class="thumb"><img src="${esc(t.src)}" alt=""><button type="button" data-i="${i}" data-act="del" aria-label="Rimuovi">✕</button>${t.kind==='e'?`<button type="button" class="cov ${copertina===t.ref.path?'on':''}" data-i="${i}" data-act="cov">${copertina===t.ref.path?'Copertina':'Imposta'}</button>`:''}</div>`).join('');
+    $('#thumbs').onclick = e => {
+      const b = e.target.closest('button'); if(!b) return; const t = items[+b.dataset.i];
+      if (b.dataset.act==='del'){
+        if (t.kind==='e'){ rimosse.push(t.ref); fotoEsist = fotoEsist.filter(f=>f!==t.ref); if(copertina===t.ref.path) copertina=null; }
+        else { URL.revokeObjectURL(t.ref.url); nuove = nuove.filter(n=>n!==t.ref); }
+      } else if (b.dataset.act==='cov') copertina = t.ref.path;
+      drawThumbs();
+    };
+  };
+  drawThumbs();
+  $('#file').onchange = e => { [...e.target.files].forEach(f => nuove.push({file:f,url:URL.createObjectURL(f)})); e.target.value=''; drawThumbs(); };
+  $('#bCancel').onclick = closeSheet;
+
+  $('#fR').onsubmit = async e => {
+    e.preventDefault();
+    if (DEMO){ $('#fErr').textContent='In modalità demo non si può salvare: collega prima Supabase.'; return; }
+    const f = new FormData(e.target), btn=$('#bSave'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> Salvo…';
+    try {
+      const rec = {
+        nome:f.get('nome').trim(), citta:f.get('citta').trim()||null, cucina:f.get('cucina').trim()||null,
+        indirizzo:f.get('indirizzo').trim()||null, data_visita:f.get('data_visita')||null,
+        prezzo:f.get('prezzo')?+f.get('prezzo'):null, voto, con_chi:f.get('con_chi').trim()||null,
+        piatti:f.get('piatti').trim()||null, note:f.get('note').trim()||null,
+        ci_tornerei:f.get('ci_tornerei')===''?null:f.get('ci_tornerei')==='1', link_mappa:f.get('link_mappa').trim()||null
+      };
+      let id = r.id;
+      if (isNew){ const {data,error}=await sb.from('ristoranti').insert(rec).select('id').single(); if(error) throw error; id=data.id; }
+      else { const {error}=await sb.from('ristoranti').update(rec).eq('id',id); if(error) throw error; }
+
+      if (rimosse.length){
+        await sb.storage.from('foto').remove(rimosse.flatMap(x=>[x.path,x.thumb_path]));
+        await sb.from('foto').delete().in('id', rimosse.map(x=>x.id));
+      }
+      let ordine = fotoEsist.reduce((m,x)=>Math.max(m,x.ordine),-1)+1, primaNuova=null, k=0;
+      for (const n of nuove){
+        btn.innerHTML = `<span class="spin"></span> Foto ${++k}/${nuove.length}…`;
+        const [big, small] = await Promise.all([resizeImage(n.file,1600,.8), resizeImage(n.file,600,.75)]);
+        const base = `${id}/${crypto.randomUUID()}`;
+        const p1 = `${base}.${big.ext}`, p2 = `${base}_t.${small.ext}`;
+        const o = { cacheControl:'31536000', contentType:big.blob.type };
+        let u = await sb.storage.from('foto').upload(p1, big.blob, o); if(u.error) throw u.error;
+        u = await sb.storage.from('foto').upload(p2, small.blob, {...o, contentType:small.blob.type}); if(u.error) throw u.error;
+        const {error} = await sb.from('foto').insert({ristorante_id:id,path:p1,thumb_path:p2,ordine:ordine++}); if(error) throw error;
+        if(!primaNuova) primaNuova=p1;
+      }
+      if (!copertina) {
+        const rimasta = fotoEsist[0]?.path || primaNuova; copertina = rimasta || null;
+      }
+      await sb.from('ristoranti').update({copertina}).eq('id',id);
+      nuove.forEach(n=>URL.revokeObjectURL(n.url));
+      await load(); refresh(); closeSheet(); toast('Salvato ✓');
+    } catch(err){
+      $('#fErr').textContent = 'Non sono riuscito a salvare: ' + (err.message||err);
+      btn.disabled=false; btn.textContent='Salva';
+    }
+  };
+}
+async function removeItem(r){
+  if (!confirm(`Eliminare “${r.nome}” e le sue foto?`)) return;
+  const paths = (r.foto||[]).flatMap(f=>[f.path,f.thumb_path]);
+  if (paths.length) await sb.storage.from('foto').remove(paths);
+  const {error} = await sb.from('ristoranti').delete().eq('id',r.id);
+  if (error){ toast('Errore: '+error.message); return; }
+  await load(); refresh(); closeSheet(); toast('Eliminato');
+}
+
+/* ---------- avvio ---------- */
+$('#grid').addEventListener('click', e => { const c=e.target.closest('.card'); if(c) openDetail(c.dataset.id); });
+['q','fCitta','fCucina','fSort'].forEach(id => $('#'+id).addEventListener('input', render));
+$('#btnLogin').onclick = openLogin;
+$('#btnLogout').onclick = async () => { await sb.auth.signOut(); toast('Disconnesso'); };
+$('#fab').onclick = () => openForm(null);
+document.addEventListener('keydown', e => { if(e.key==='Escape' && !document.querySelector('.lightbox')) closeSheet(); });
+
+(async () => {
+  if (DEMO) $('#demoNote').classList.remove('hidden');
+  await load(); refresh();
+  if (sb){
+    const { data:{ session } } = await sb.auth.getSession(); await applySession(session);
+    sb.auth.onAuthStateChange((_ev, s) => setTimeout(() => applySession(s), 0));
+  } else { await applySession(null); }
+})();
+})();
+</script>
+</body>
+</html>
