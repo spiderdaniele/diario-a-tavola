@@ -82,6 +82,13 @@ create policy "lettura pubblica" on public.foto
 create policy "scrive il proprietario" on public.foto
   for all to authenticated using (public.is_owner()) with check (public.is_owner());
 
+-- ---------- 4b. Permessi sulle tabelle -------------------------------
+-- Nei progetti nuovi Supabase non li concede più in automatico.
+grant usage on schema public to anon, authenticated;
+grant select on public.ristoranti, public.foto to anon, authenticated;
+grant insert, update, delete on public.ristoranti, public.foto to authenticated;
+grant execute on function public.is_owner() to anon, authenticated;
+
 -- ---------- 5. Spazio per le foto (Storage) ---------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('foto', 'foto', true, 5242880, array['image/webp','image/jpeg','image/png'])
