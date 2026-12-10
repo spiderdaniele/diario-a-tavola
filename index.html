@@ -258,6 +258,16 @@ function openSheet(title, html, onClose){
 }
 function closeSheet(){ $('#modal').innerHTML=''; document.body.style.overflow=''; }
 
+function bookBtn(r){
+  const web = /^https?:\/\//i.test(r.link_prenotazione||'');
+  if (web) return `<a class="btn primary" href="${esc(r.link_prenotazione)}" target="_blank" rel="noopener">🗓️ Prenota online</a>`;
+  if (r.telefono){
+    const tel = String(r.telefono).replace(/[^\d+]/g,'');
+    return `<a class="btn primary" href="tel:${esc(tel)}">📞 Chiama per prenotare</a><span class="meta" style="align-self:center">${esc(r.telefono)}</span>`;
+  }
+  const q = encodeURIComponent('prenota ' + [r.nome, r.citta].filter(Boolean).join(' '));
+  return `<a class="btn" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">🔎 Cerca come prenotare</a>`;
+}
 function openDetail(id){
   const r = state.items.find(x=>x.id===id); if(!r) return;
   const c = coverOf(r), [c1,c2]=grad(r.id);
@@ -272,6 +282,7 @@ function openDetail(id){
     ${r.note?`<div class="sec">Note</div><p class="text">${esc(r.note)}</p>`:''}
     ${r.foto?.length?`<div class="sec">Foto</div><div class="gallery">${r.foto.map((f,i)=>`<button data-i="${i}" aria-label="Apri foto ${i+1}"><img src="${esc(publicUrl(f.thumb_path))}" alt="${esc(f.didascalia||'')}" loading="lazy"></button>`).join('')}</div>`:''}
     <div class="actions">
+      ${bookBtn(r)}
       <a class="btn" href="${esc(map)}" target="_blank" rel="noopener">📍 Apri nella mappa</a>
       ${state.isOwner?`<button class="btn" id="bEdit">✏️ Modifica</button><button class="btn danger" id="bDel">Elimina</button>`:''}
     </div></div>`;
@@ -365,6 +376,10 @@ function openForm(r){
     <div><label class="l">Cosa ho mangiato</label><textarea class="field" name="piatti">${esc(r.piatti||'')}</textarea></div>
     <div><label class="l">Note</label><textarea class="field" name="note">${esc(r.note||'')}</textarea></div>
     <div><label class="l">Ci tornerei?</label><select class="field" name="ci_tornerei"><option value="">–</option><option value="1" ${r.ci_tornerei===true?'selected':''}>Sì</option><option value="0" ${r.ci_tornerei===false?'selected':''}>No</option></select></div>
+    <div class="row two">
+      <div><label class="l">Telefono (per prenotare)</label><input class="field" name="telefono" type="tel" value="${esc(r.telefono||'')}" placeholder="+39 …"></div>
+      <div><label class="l">Link prenotazione online</label><input class="field" name="link_prenotazione" type="url" value="${esc(r.link_prenotazione||'')}" placeholder="https://…"></div>
+    </div>
     <div><label class="l">Link mappa (facoltativo)</label><input class="field" name="link_mappa" type="url" value="${esc(r.link_mappa||'')}" placeholder="https://maps.app.goo.gl/…"></div>
     <div><label class="l">Foto</label>
       <label class="upload">📷 Scegli o scatta foto<input type="file" id="file" accept="image/*" multiple hidden></label>
@@ -414,7 +429,8 @@ function openForm(r){
         indirizzo:f.get('indirizzo').trim()||null, data_visita:f.get('data_visita')||null,
         prezzo:f.get('prezzo')?+f.get('prezzo'):null, voto, con_chi:f.get('con_chi').trim()||null,
         piatti:f.get('piatti').trim()||null, note:f.get('note').trim()||null,
-        ci_tornerei:f.get('ci_tornerei')===''?null:f.get('ci_tornerei')==='1', link_mappa:f.get('link_mappa').trim()||null
+        ci_tornerei:f.get('ci_tornerei')===''?null:f.get('ci_tornerei')==='1', link_mappa:f.get('link_mappa').trim()||null,
+        telefono:f.get('telefono').trim()||null, link_prenotazione:f.get('link_prenotazione').trim()||null
       };
       let id = r.id;
       if (isNew){ const {data,error}=await sb.from('ristoranti').insert(rec).select('id').single(); if(error) throw error; id=data.id; }

@@ -41,8 +41,14 @@ create table if not exists public.ristoranti (
   note          text,
   ci_tornerei   boolean,
   link_mappa    text,
+  telefono      text,                       -- per prenotare
+  link_prenotazione text,                   -- link di prenotazione online
   copertina     text                        -- percorso della foto di copertina nello storage
 );
+
+-- per database creati con una versione precedente dello script
+alter table public.ristoranti add column if not exists telefono text;
+alter table public.ristoranti add column if not exists link_prenotazione text;
 
 -- ---------- 3. Foto --------------------------------------------------
 create table if not exists public.foto (
