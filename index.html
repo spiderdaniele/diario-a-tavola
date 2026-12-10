@@ -41,6 +41,7 @@ header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--b
 
 /* hero e filtri */
 .hero{padding:28px 0 8px}
+.eyebrow{font:600 .78rem var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
 .hero h1{font-family:var(--serif);font-size:clamp(1.9rem,6vw,3rem);line-height:1.1;margin:0 0 6px;letter-spacing:-.02em}
 .hero p{margin:0;color:var(--muted)}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
@@ -137,6 +138,7 @@ footer{color:var(--muted);text-align:center;font-size:.8rem;padding:10px 0 40px}
 
 <main class="wrap">
   <section class="hero">
+    <div class="eyebrow">Diario gastronomico</div>
     <h1>Dove ho mangiato,<br>cosa ne penso.</h1>
     <p>Appunti e foto dei ristoranti che provo.</p>
     <div id="demoNote" class="demo hidden">Modalità demo: il sito non è ancora collegato a Supabase, quindi vedi dati di esempio. Salvataggi e foto funzioneranno dopo aver compilato <code>config.js</code>.</div>
