@@ -222,7 +222,7 @@ function render(){
   const q = $('#q').value.trim().toLowerCase(), citta=$('#fCitta').value, cucina=$('#fCucina').value, sort=$('#fSort').value;
   let list = state.items.filter(r =>
     (!citta || r.citta===citta) && (!cucina || cucine(r.cucina).some(c=>c.key===cucina)) &&
-    (!q || [r.nome,r.citta,r.cucina,r.piatti,r.note,r.con_chi].join(' ').toLowerCase().includes(q)));
+    (!q || [r.nome,r.citta,r.cucina,r.piatti,r.note].join(' ').toLowerCase().includes(q)));
   list.sort((a,b) => sort==='voto' ? (b.voto??-1)-(a.voto??-1) : sort==='nome' ? a.nome.localeCompare(b.nome,'it') : (b.data_visita||'').localeCompare(a.data_visita||''));
   $('#count').textContent = list.length===1 ? '1 ristorante' : list.length+' ristoranti';
   $('#grid').innerHTML = list.length ? list.map(r => {
@@ -235,7 +235,6 @@ function render(){
       </div>
       <div class="body"><h3>${esc(r.nome)}</h3>
         <div class="meta">${[r.citta, fmtDate(r.data_visita), euro(r.prezzo)].filter(Boolean).map(esc).join(' · ')}</div>
-        ${r.ci_tornerei===true?'<div class="tags"><span class="tag">Ci tornerei</span></div>':''}
       </div></button>`;
   }).join('') : `<div class="empty"><b>Nessun ristorante trovato</b>${state.items.length?'Prova a cambiare i filtri.':'Quando avrai fatto l’accesso potrai aggiungere il primo con il pulsante +.'}</div>`;
 }
@@ -298,7 +297,7 @@ function bookBtn(r){
 function openDetail(id){
   const r = state.items.find(x=>x.id===id); if(!r) return;
   const c = coverOf(r), [c1,c2]=grad(r.id);
-  const facts = [['Data',fmtDate(r.data_visita)],['Voto',r.voto!=null?`${stars(r.voto)} ${Number(r.voto).toFixed(1)}`:''],['Prezzo',euro(r.prezzo)],['Cucina',r.cucina],['Con chi',r.con_chi],['Ci tornerei',r.ci_tornerei===true?'Sì':r.ci_tornerei===false?'No':'']].filter(f=>f[1]);
+  const facts = [['Data',fmtDate(r.data_visita)],['Voto',r.voto!=null?`${stars(r.voto)} ${Number(r.voto).toFixed(1)}`:''],['Prezzo',euro(r.prezzo)],['Cucina',r.cucina]].filter(f=>f[1]);
   const okMap = /^https?:\/\/((www\.|maps\.)?google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps|maps\.apple\.com|(www\.)?openstreetmap\.org)/i.test(r.link_mappa||'');
   const map = (okMap ? r.link_mappa : '') || (r.nome ? 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([r.nome,r.indirizzo,r.citta].filter(Boolean).join(' ')) : '');
   const html = `<div class="detail">
@@ -400,10 +399,8 @@ function openForm(r){
       <div><label class="l">Prezzo</label><select class="field" name="prezzo"><option value="">–</option>${[1,2,3,4].map(n=>`<option value="${n}" ${r.prezzo===n?'selected':''}>${'€'.repeat(n)}</option>`).join('')}</select></div>
     </div>
     <div><label class="l">Voto (tocca la metà sinistra di una stella per il mezzo voto)</label><div class="stars" id="stars"></div></div>
-    <div><label class="l">Con chi</label><input class="field" name="con_chi" value="${esc(r.con_chi||'')}"></div>
     <div><label class="l">Cosa ho mangiato</label><textarea class="field" name="piatti">${esc(r.piatti||'')}</textarea></div>
     <div><label class="l">Note</label><textarea class="field" name="note">${esc(r.note||'')}</textarea></div>
-    <div><label class="l">Ci tornerei?</label><select class="field" name="ci_tornerei"><option value="">–</option><option value="1" ${r.ci_tornerei===true?'selected':''}>Sì</option><option value="0" ${r.ci_tornerei===false?'selected':''}>No</option></select></div>
     <div class="row two">
       <div><label class="l">Telefono (per prenotare)</label><input class="field" name="telefono" type="tel" value="${esc(r.telefono||'')}" placeholder="+39 …"></div>
       <div><label class="l">Link prenotazione online</label><input class="field" name="link_prenotazione" type="url" value="${esc(r.link_prenotazione||'')}" placeholder="https://…"></div>
@@ -459,9 +456,9 @@ function openForm(r){
       const rec = {
         nome:f.get('nome').trim(), citta:f.get('citta').trim()||null, cucina:f.get('cucina').trim()||null,
         indirizzo:f.get('indirizzo').trim()||null, data_visita:f.get('data_visita')||null,
-        prezzo:f.get('prezzo')?+f.get('prezzo'):null, voto, con_chi:f.get('con_chi').trim()||null,
+        prezzo:f.get('prezzo')?+f.get('prezzo'):null, voto,
         piatti:f.get('piatti').trim()||null, note:f.get('note').trim()||null,
-        ci_tornerei:f.get('ci_tornerei')===''?null:f.get('ci_tornerei')==='1', link_mappa:f.get('link_mappa').trim()||null,
+        link_mappa:f.get('link_mappa').trim()||null,
         su_thefork:f.get('su_thefork')!==null, su_tripadvisor:f.get('su_tripadvisor')!==null,
         telefono:f.get('telefono').trim()||null, link_prenotazione:f.get('link_prenotazione').trim()||null
       };
