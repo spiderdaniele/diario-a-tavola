@@ -221,7 +221,7 @@ function coverOf(r){
 function render(){
   const q = $('#q').value.trim().toLowerCase(), citta=$('#fCitta').value, cucina=$('#fCucina').value, sort=$('#fSort').value;
   let list = state.items.filter(r =>
-    (!citta || r.citta===citta) && (!cucina || r.cucina===cucina) &&
+    (!citta || r.citta===citta) && (!cucina || cucine(r.cucina).some(c=>c.key===cucina)) &&
     (!q || [r.nome,r.citta,r.cucina,r.piatti,r.note,r.con_chi].join(' ').toLowerCase().includes(q)));
   list.sort((a,b) => sort==='voto' ? (b.voto??-1)-(a.voto??-1) : sort==='nome' ? a.nome.localeCompare(b.nome,'it') : (b.data_visita||'').localeCompare(a.data_visita||''));
   $('#count').textContent = list.length===1 ? '1 ristorante' : list.length+' ristoranti';
@@ -239,13 +239,28 @@ function render(){
       </div></button>`;
   }).join('') : `<div class="empty"><b>Nessun ristorante trovato</b>${state.items.length?'Prova a cambiare i filtri.':'Quando avrai fatto l’accesso potrai aggiungere il primo con il pulsante +.'}</div>`;
 }
+/* Tipi di cucina: un campo può contenerne più di uno separati da virgola
+   ("Pesce, pizza"). Ognuno diventa una voce di filtro; maiuscole e spazi
+   in più non contano, così "Sushi" e "sushi " sono la stessa voce. */
+function cucine(v){
+  return String(v||'').split(/[,;\/]+/).map(t=>t.replace(/\s+/g,' ').trim()).filter(Boolean)
+    .map(t=>({key:t.toLocaleLowerCase('it'), label:t.charAt(0).toLocaleUpperCase('it')+t.slice(1)}));
+}
+function tipiCucina(){
+  const m = new Map();
+  state.items.forEach(r => cucine(r.cucina).forEach(t => { if(!m.has(t.key)) m.set(t.key,t); }));
+  return [...m.values()].sort((a,b)=>a.label.localeCompare(b.label,'it'));
+}
 function fillFilters(){
   const opts = (sel, key, label) => {
     const cur = sel.value, vals = [...new Set(state.items.map(r=>r[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'it'));
     sel.innerHTML = `<option value="">${label}</option>` + vals.map(v=>`<option>${esc(v)}</option>`).join('');
     sel.value = vals.includes(cur) ? cur : '';
   };
-  opts($('#fCitta'),'citta','Tutte le città'); opts($('#fCucina'),'cucina','Tutte le cucine');
+  opts($('#fCitta'),'citta','Tutte le città');
+  const sel = $('#fCucina'), cur = sel.value, tipi = tipiCucina();
+  sel.innerHTML = `<option value="">Tutte le cucine</option>` + tipi.map(t=>`<option value="${esc(t.key)}">${esc(t.label)}</option>`).join('');
+  sel.value = tipi.some(t=>t.key===cur) ? cur : '';
 }
 function renderStats(){
   const it = state.items, voti = it.filter(r=>r.voto!=null);
@@ -403,7 +418,7 @@ function openForm(r){
       <div class="thumbs" id="thumbs"></div></div>
   </div>
   <datalist id="dlCitta">${[...new Set(state.items.map(x=>x.citta).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('')}</datalist>
-  <datalist id="dlCucina">${[...new Set(state.items.map(x=>x.cucina).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('')}</datalist>
+  <datalist id="dlCucina">${tipiCucina().map(t=>`<option value="${esc(t.label)}">`).join('')}</datalist>
   <div class="err" id="fErr"></div>
   <div class="actions"><button class="btn primary" id="bSave" type="submit">Salva</button><button class="btn" type="button" id="bCancel">Annulla</button></div></form>`;
   openSheet(isNew ? 'Nuovo ristorante' : 'Modifica', html);
