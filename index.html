@@ -52,7 +52,7 @@ header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--b
 .eyebrow{font:600 .78rem var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
 .hero h1{font-family:var(--serif);font-size:clamp(1.9rem,6vw,3rem);line-height:1.1;margin:0 0 6px;letter-spacing:-.02em}
 .hero p{margin:0;color:var(--muted)}
-.hero .tagline{font-size:.85rem;letter-spacing:.02em;margin:-4px 0 8px}
+.hero .tagline{font-size:.85rem;font-weight:700;letter-spacing:.02em;margin:12px 0 10px}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
 .stat b{font:700 1.3rem var(--serif);display:block;line-height:1.1}
@@ -163,8 +163,8 @@ footer{color:var(--muted);text-align:center;font-size:.8rem;padding:10px 0 40px}
   <section class="hero">
     <div class="eyebrow">Diario gastronomico</div>
     <h1>Dove abbiamo mangiato,<br>e se ci torniamo.</h1>
-    <p class="tagline">Con foto, voti e schede di ogni locale</p>
-    <p>I ristoranti provati da Daniele e Rosa, giudicati a pancia piena.</p>
+    <p class="tagline">Con foto, voti e schede di ogni locale.</p>
+    <p>I ristoranti provati da Daniele e Rosa, giudicati a pancia piena!</p>
     <div id="demoNote" class="demo hidden">Modalità demo: il sito non è ancora collegato a Supabase, quindi vedi dati di esempio. Salvataggi e foto funzioneranno dopo aver compilato <code>config.js</code>.</div>
     <div class="stats" id="stats"></div>
   </section>
