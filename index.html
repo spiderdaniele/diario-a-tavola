@@ -166,7 +166,7 @@ footer{color:var(--muted);text-align:center;font-size:.8rem;padding:10px 0 40px}
   <div class="filters">
     <input class="field" id="q" type="search" placeholder="Cerca per nome, piatto, nota…" autocomplete="off">
     <select class="field" id="fCitta"><option value="">Tutte le città</option></select>
-    <select class="field" id="fCucina"><option value="">Tutte le cucine</option></select>
+    <select class="field" id="fCucina"><option value="">Tipo di cucina</option></select>
     <select class="field" id="fSort">
       <option value="data">Più recenti</option>
       <option value="voto">Voto più alto</option>
@@ -267,7 +267,7 @@ function fillFilters(){
   };
   opts($('#fCitta'),'citta','Tutte le città');
   const sel = $('#fCucina'), cur = sel.value, tipi = tipiCucina();
-  sel.innerHTML = `<option value="">Tutte le cucine</option>` + tipi.map(t=>`<option value="${esc(t.key)}">${esc(t.label)}</option>`).join('');
+  sel.innerHTML = `<option value="">Tipo di cucina</option>` + tipi.map(t=>`<option value="${esc(t.key)}">${esc(t.label)}</option>`).join('');
   sel.value = tipi.some(t=>t.key===cur) ? cur : '';
 }
 function renderStats(){
