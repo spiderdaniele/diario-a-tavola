@@ -57,7 +57,11 @@ header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--b
 .stat b{font:700 1.3rem var(--serif);display:block;line-height:1.1}
 .stat span{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .filters{display:grid;grid-template-columns:1fr;gap:10px;margin:20px 0 6px}
-@media(min-width:700px){.filters{grid-template-columns:2fr 1fr 1fr 1fr}}
+@media(min-width:700px){.filters{grid-template-columns:2fr 1fr 1fr 1.3fr}}
+.sortbox{display:flex;align-items:center;gap:8px;cursor:pointer}
+.sortbox span{color:var(--muted,#888);font-size:.9em;white-space:nowrap}
+.sortbox select{flex:1;min-width:0;background:transparent;border:0;outline:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer}
+.sortbox:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
 .field{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 14px;outline:none}
 .field:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
 .count{color:var(--muted);font-size:.9rem;margin:10px 0 14px}
@@ -167,11 +171,13 @@ footer{color:var(--muted);text-align:center;font-size:.8rem;padding:10px 0 40px}
     <input class="field" id="q" type="search" placeholder="Cerca per nome, piatto, nota…" autocomplete="off">
     <select class="field" id="fCitta"><option value="">Tutte le città</option></select>
     <select class="field" id="fCucina"><option value="">Tipo di cucina</option></select>
-    <select class="field" id="fSort">
-      <option value="data">Più recenti</option>
-      <option value="voto">Voto più alto</option>
-      <option value="nome">Nome A–Z</option>
-    </select>
+    <label class="field sortbox"><span>Ordina per</span>
+      <select id="fSort">
+        <option value="data" selected>Più recenti</option>
+        <option value="voto">Voto più alto</option>
+        <option value="nome">Nome A–Z</option>
+      </select>
+    </label>
   </div>
   <div class="count" id="count"></div>
   <div class="grid" id="grid"></div>
